@@ -5,9 +5,6 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.sighs.apricityui.ApricityUI;
 import com.sighs.apricityui.client.gui.ApricityGuiLayers;
-import com.sighs.apricityui.dev.DevTools;
-import com.sighs.apricityui.dev.ResourceManager;
-import com.sighs.apricityui.dev.debug.ExternalDebugServer;
 import com.sighs.apricityui.event.KeyEvent;
 import com.sighs.apricityui.event.MouseEvent;
 import com.sighs.apricityui.init.Document;
@@ -47,6 +44,8 @@ import com.sighs.apricityui.resource.Font;
 import com.sighs.apricityui.config.ApricityUIConfig;
 import com.sighs.apricityui.ui.Tooltip;
 import com.sighs.apricityui.world.WorldWindow;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 @EventBusSubscriber(modid = ApricityUI.MODID, value = Dist.CLIENT)
 public class Client {
@@ -279,7 +278,7 @@ public class Client {
     public static void updateTooltipPosition(ScreenEvent.Render.Pre event) {
         Position mousePosition = new Position(event.getMouseX(), event.getMouseY());
         Tooltip.moveActiveFromScreen(mousePosition);
-        DevTools.handleInspectMouseMove(mousePosition);
+        TOOLS.handleInspectMouseMove(mousePosition);
     }
 
     @SubscribeEvent
@@ -417,12 +416,12 @@ public class Client {
         ClientRuntimeSelfTest.tick();
         ClientLoaderForge.tickTemplateScanRetry();
         if (ApricityUIConfig.consumeClientReloadPending()) {
-            ExternalDebugServer.reconcileConfiguration();
+            TOOLS.reconcileDebugServer();
         }
-        ExternalDebugServer.tick();
+        TOOLS.tickDebugServer();
         FrameScheduler.tick();
         DebugReloadWatcher.tick();
-        DevTools.drainLogs();
+        TOOLS.drainLogs();
         Window mcWindow = Minecraft.getInstance().getWindow();
         int w = mcWindow.getScreenWidth();
         int h = mcWindow.getScreenHeight();

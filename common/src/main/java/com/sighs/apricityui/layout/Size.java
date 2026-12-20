@@ -1,6 +1,6 @@
 package com.sighs.apricityui.layout;
 
-import com.sighs.apricityui.element.Iframe;
+import com.sighs.apricityui.element.EmbeddedFrame;
 import com.sighs.apricityui.element.Select;
 import com.sighs.apricityui.style.*;
 
@@ -341,7 +341,7 @@ public record Size(double width, double height) {
         Size contentSize;
         if (element instanceof com.sighs.apricityui.element.Canvas canvas) {
             contentSize = canvas.getIntrinsicSize();
-        } else if (element instanceof Iframe iframe) {
+        } else if (element instanceof EmbeddedFrame iframe) {
             contentSize = iframe.getIntrinsicSize();
         } else if (element instanceof Select select) {
             contentSize = select.getIntrinsicSize();
@@ -962,7 +962,7 @@ public record Size(double width, double height) {
      */
     static boolean hasIntrinsicSize(Element element) {
         return element instanceof com.sighs.apricityui.element.Canvas
-                || element instanceof Iframe
+                || element instanceof EmbeddedFrame
                 || element instanceof Select;
     }
 

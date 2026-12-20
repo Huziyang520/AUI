@@ -1,7 +1,6 @@
 package com.sighs.apricityui.screen;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.sighs.apricityui.dev.resource.ResourcePreviewDialog;
 import com.sighs.apricityui.dom.SlotContentRules;
 import com.sighs.apricityui.element.AUIItem;
 import com.sighs.apricityui.init.Document;
@@ -39,6 +38,8 @@ import java.util.List;
 
 import com.sighs.apricityui.client.Client;
 import com.sighs.apricityui.viewport.ApricityViewport;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 public class ApricityContainerScreen<M extends ApricityContainerMenu> extends AbstractContainerScreen<M> implements AuiLinkedScreen {
     private final List<RenderNode.ItemNode> floatingItemNodes = new ArrayList<>();
@@ -223,7 +224,7 @@ public class ApricityContainerScreen<M extends ApricityContainerMenu> extends Ab
 
             super.render(poseStack, mouseX, mouseY, partialTick);
             drawLinkedDocument(poseStack);
-            ResourcePreviewDialog.draw(poseStack, linkedDocument);
+            TOOLS.drawPreview(poseStack, linkedDocument);
             drawSlotHoverTooltipByElement(poseStack, mouseX, mouseY);
             Base.drawPersistentScreenDocuments(poseStack, linkedDocument);
             Minecraft.getInstance().renderBuffers().bufferSource().endBatch();

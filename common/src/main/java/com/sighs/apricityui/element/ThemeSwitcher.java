@@ -9,7 +9,6 @@ import com.sighs.apricityui.loader.ClientLoader;
 import com.sighs.apricityui.loader.Loader;
 import com.sighs.apricityui.registry.annotation.ElementRegister;
 import com.sighs.apricityui.render.Drawer;
-import net.minecraft.network.chat.Component;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -317,10 +316,10 @@ public class ThemeSwitcher extends Element {
         if (!classes.contains("icon-button")) classes.add("icon-button");
         if (!classes.contains("aui-theme-switcher-button")) classes.add("aui-theme-switcher-button");
         if (!hasAttribute("aria-label")) {
-            setAttribute("aria-label", Component.translatable("tooltip.apricityui.theme_switcher").getString());
+            setAttribute("aria-label", Translation.translateKey("tooltip.apricityui.theme_switcher"));
         }
         if (!hasAttribute("title")) {
-            setAttribute("title", Component.translatable("tooltip.apricityui.theme_switcher.hint").getString());
+            setAttribute("title", Translation.translateKey("tooltip.apricityui.theme_switcher.hint"));
         }
         refreshButtonStyle();
         // 衬衫图标：换肤 = 换装；颜色走当前主题的 --ink。

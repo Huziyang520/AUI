@@ -1,7 +1,7 @@
 package com.sighs.apricityui.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.sighs.apricityui.webview.StartupLoadingOverlay;
+import com.sighs.apricityui.startup.StartupHooks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,7 +18,7 @@ public class LoadingOverlayMixin {
         if (minecraft == null) {
             return;
         }
-        StartupLoadingOverlay.draw(poseStack,
+        StartupHooks.draw(poseStack,
                 minecraft.getWindow().getGuiScaledWidth(),
                 minecraft.getWindow().getGuiScaledHeight(),
                 minecraft.getWindow().getWidth(),

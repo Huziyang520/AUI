@@ -4,8 +4,6 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.sighs.apricityui.ApricityUI;
-import com.sighs.apricityui.dev.DevTools;
-import com.sighs.apricityui.dev.ResourceManager;
 import com.sighs.apricityui.event.KeyEvent;
 import com.sighs.apricityui.event.MouseEvent;
 import com.sighs.apricityui.init.Document;
@@ -34,6 +32,8 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
+
 /**
  * Shared client facade used by common rendering code.
  */
@@ -48,7 +48,7 @@ public final class Client {
         Minecraft minecraft = Minecraft.getInstance();
         CursorReleaseController.tick();
         FrameScheduler.tick();
-        DevTools.drainLogs();
+        TOOLS.drainLogs();
         MouseMoveEngine.poll(Client::getMousePosition);
         Window window = minecraft.getWindow();
         int width = window.getScreenWidth();
@@ -82,7 +82,7 @@ public final class Client {
         if (!linkedScreen) {
             Position mousePosition = getMousePosition();
             Tooltip.moveActiveFromScreen(mousePosition);
-            DevTools.handleInspectMouseMove(mousePosition);
+            TOOLS.handleInspectMouseMove(mousePosition);
         }
         FrameTimingHud.beginFrame();
         try {
@@ -105,7 +105,7 @@ public final class Client {
         if (Minecraft.getInstance().options.hideGui) return;
         Position mousePosition = getMousePosition();
         Tooltip.moveActiveFromScreen(mousePosition);
-        DevTools.handleInspectMouseMove(mousePosition);
+        TOOLS.handleInspectMouseMove(mousePosition);
         FrameTimingHud.beginFrame();
         try {
             // submitOverlay = 文档状态 + 伪光标，两者都由 PIP 层按层序合成。

@@ -4,10 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.sighs.apricityui.ApricityUI;
-import com.sighs.apricityui.dev.DevTools;
-import com.sighs.apricityui.dev.ResourceManager;
-import com.sighs.apricityui.dev.debug.ExternalDebugServer;
-import com.sighs.apricityui.dev.resource.ResourcePreviewDialog;
 import com.sighs.apricityui.event.KeyEvent;
 import com.sighs.apricityui.event.MouseEvent;
 import com.sighs.apricityui.forge.RenderService;
@@ -51,6 +47,8 @@ import com.sighs.apricityui.config.ApricityUIConfig;
 import com.sighs.apricityui.screen.ApricityContainerScreen;
 import com.sighs.apricityui.screen.ApricityScreen;
 import com.sighs.apricityui.world.WorldWindow;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 @Mod.EventBusSubscriber(modid = ApricityUI.MODID, value = Dist.CLIENT)
 public class Client {
@@ -197,7 +195,7 @@ public class Client {
     public static void updateTooltipPosition(ScreenEvent.DrawScreenEvent.Pre event) {
         Position mousePosition = new Position(event.getMouseX(), event.getMouseY());
         Tooltip.moveActiveFromScreen(mousePosition);
-        DevTools.handleInspectMouseMove(mousePosition);
+        TOOLS.handleInspectMouseMove(mousePosition);
     }
 
     @SubscribeEvent
@@ -232,13 +230,13 @@ public class Client {
             }
             // RenderGameOverlayEvent is also emitted for the in-world HUD. Keep DevTools'
             // world-window hover state in sync even when no Minecraft Screen exists.
-            DevTools.handleInspectMouseMove(getMousePositionDirectly());
+            TOOLS.handleInspectMouseMove(getMousePositionDirectly());
             FrameTimingHud.beginFrame();
             try {
                 Base.FlatLayerPlan flatLayers = Base.planFlatLayers();
                 for (Document document : flatLayers.orderedDocuments()) {
                     Base.drawOverlayDocument(event.getMatrixStack(), document, flatLayers.baseZOf(document));
-                    ResourcePreviewDialog.draw(event.getMatrixStack(), document);
+                    TOOLS.drawPreview(event.getMatrixStack(), document);
                 }
                 Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
                 Cursor.drawPseudoCursor(event.getMatrixStack());
@@ -446,14 +444,14 @@ public class Client {
         if (event.phase == TickEvent.Phase.START) {
             CursorReleaseController.tick();
             if (ApricityUIConfig.consumeClientReloadPending()) {
-                ExternalDebugServer.reconcileConfiguration();
+                TOOLS.reconcileDebugServer();
             }
-            ExternalDebugServer.tick();
+            TOOLS.tickDebugServer();
             FrameScheduler.tick();
 //            com.sighs.apricityui.dev.BackdropFilterTestRunner.tick();
             DebugReloadWatcher.tick();
             DebugAIScreenshotTicker.tick();
-            DevTools.drainLogs();
+            TOOLS.drainLogs();
             RenderService.INSTANCE.reconcileFabulousChainStencil();
             Window mcWindow = Minecraft.getInstance().getWindow();
             int w = mcWindow.getScreenWidth();

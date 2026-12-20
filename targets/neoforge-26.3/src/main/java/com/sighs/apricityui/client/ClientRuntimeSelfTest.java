@@ -1,9 +1,7 @@
 package com.sighs.apricityui.client;
 
 import com.sighs.apricityui.ApricityUI;
-import com.sighs.apricityui.dev.DevTools;
 import com.sighs.apricityui.element.AUIItem;
-import com.sighs.apricityui.dev.ResourceManager;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.init.Element;
 import com.sighs.apricityui.layout.Position;
@@ -31,6 +29,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import org.lwjgl.sdl.SDLMouse;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 /**
  * Render smoke test for the 26.3 migration.
@@ -61,7 +61,7 @@ public final class ClientRuntimeSelfTest {
         if (state != State.PREPARING_DIALOG && state != State.CAPTURING_BEFORE
                 && state != State.WAITING && state != State.CAPTURING_FINAL) return;
         var window = Minecraft.getInstance().getWindow();
-        DevTools.handleInspectMouseMove(new Position(
+        TOOLS.handleInspectMouseMove(new Position(
                 window.getScreenWidth() * .1 / window.getGuiScale(), window.getScreenHeight() * .5 / window.getGuiScale()));
     }
     private static final String ENABLE_PROPERTY = "apricityui.clientSelfTest";
@@ -159,7 +159,7 @@ public final class ClientRuntimeSelfTest {
         if (HTML.getTemple(RESOURCE_MANAGER_PATH) == null
                 && tickCounter < START_DELAY_TICKS + TEMPLATE_WAIT_TICKS) return;
 
-        ResourceManager.close();
+        TOOLS.closeResourceManager();
         if (isRenderCompatScenario()) {
             // Outside the normal asset/template scan: loaded only by this explicit scenario.
             try (var stream = ClientRuntimeSelfTest.class.getResourceAsStream("/aui-selftest/render-compat.html")) {
@@ -178,7 +178,7 @@ public final class ClientRuntimeSelfTest {
             setTestStack(document, "#plain", fixtureStack(Items.DIAMOND_SWORD, "diamond_sword", 1));
             setTestStack(document, "#clippedItem", fixtureStack(Items.DIAMOND_BLOCK, "diamond_block", 1));
         } else {
-            ResourceManager.open();
+            TOOLS.openResourceManager();
             if (isMetaDialogScenario()) openDevToolsOnResourceManager();
         }
         openTick = tickCounter;
@@ -211,7 +211,7 @@ public final class ClientRuntimeSelfTest {
             openFailure = "resource manager document not found for devtools selection";
             return;
         }
-        if (!DevTools.selectDocument(target)) {
+        if (!TOOLS.selectDocument(target)) {
             openFailure = "DevTools.selectDocument(resource manager) returned false";
             return;
         }
@@ -224,7 +224,7 @@ public final class ClientRuntimeSelfTest {
     private static void maybeOpenDialog() {
         if (tickCounter - openTick < RENDER_WARMUP_TICKS) return;
         if (openFailure != null) throw new IllegalStateException(openFailure);
-        Document tool = DevTools.getToolDocument();
+        Document tool = TOOLS.getToolDocument();
         if (tool == null || tool.querySelector("#metaButton") == null) {
             throw new IllegalStateException("devtools #metaButton not found");
         }
@@ -235,7 +235,7 @@ public final class ClientRuntimeSelfTest {
     }
 
     private static void runInspectPickTest() {
-        Document tool = DevTools.getToolDocument();
+        Document tool = TOOLS.getToolDocument();
         if (tool == null) throw new IllegalStateException("devtools document missing for inspect pick");
         Element pickBtn = tool.querySelector("#pickBtn");
         if (pickBtn == null) throw new IllegalStateException("devtools #pickBtn missing");
@@ -255,7 +255,7 @@ public final class ClientRuntimeSelfTest {
                 failures.add("renderCompat document/body/paint list missing");
             }
         } else {
-            if (!ResourceManager.isOpen()) failures.add("resource manager did not remain open");
+            if (!TOOLS.isResourceManagerOpen()) failures.add("resource manager did not remain open");
             if (isMetaDialogScenario()) validateMetaDialog(failures);
             else validateResourceManagerDocument(failures);
         }
@@ -275,7 +275,7 @@ public final class ClientRuntimeSelfTest {
         details.addAll(result.details());
         captured = null;
         if (state == State.CAPTURING_BEFORE && failures.isEmpty()) {
-            Document tool = DevTools.getToolDocument();
+            Document tool = TOOLS.getToolDocument();
             Element button = tool == null ? null : tool.querySelector("#metaButton");
             if (button == null) throw new IllegalStateException("devtools #metaButton disappeared");
             button.click();
@@ -302,7 +302,7 @@ public final class ClientRuntimeSelfTest {
      * Structural prerequisites; the readback callback separately checks the dialog's pixel ROI.
      */
     private static void validateMetaDialog(List<String> failures) {
-        Document toolDocument = DevTools.getToolDocument();
+        Document toolDocument = TOOLS.getToolDocument();
         if (toolDocument == null || toolDocument.body == null) {
             failures.add("devtools document/body missing at assert time");
             return;
@@ -363,7 +363,7 @@ public final class ClientRuntimeSelfTest {
         RenderTarget mainTarget = minecraft.gameRenderer.mainRenderTarget();
         if (mainTarget == null) throw new IllegalStateException("main render target missing");
         Document document = isRenderCompatScenario() ? latestDocument(RENDER_COMPAT_PATH)
-                : isMetaDialogScenario() ? DevTools.getToolDocument() : latestDocument(RESOURCE_MANAGER_PATH);
+                : isMetaDialogScenario() ? TOOLS.getToolDocument() : latestDocument(RESOURCE_MANAGER_PATH);
         if (document == null) throw new IllegalStateException("capture document missing");
         var window = minecraft.getWindow();
         double sx = document.getViewportScaleX() * window.getGuiScale() * mainTarget.width / window.getScreenWidth();

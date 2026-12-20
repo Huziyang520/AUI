@@ -1,6 +1,6 @@
 package com.sighs.apricityui.mixin;
 
-import com.sighs.apricityui.webview.StartupLoadingOverlay;
+import com.sighs.apricityui.startup.StartupHooks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.LoadingOverlay;
@@ -17,7 +17,7 @@ public class LoadingOverlayMixin {
         if (minecraft == null) {
             return;
         }
-        StartupLoadingOverlay.draw(extractor,
+        StartupHooks.draw(extractor,
                 minecraft.getWindow().getGuiScaledWidth(),
                 minecraft.getWindow().getGuiScaledHeight(),
                 minecraft.getWindow().getWidth(),

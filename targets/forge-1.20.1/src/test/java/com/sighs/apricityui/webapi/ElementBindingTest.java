@@ -1018,21 +1018,25 @@ class ElementBindingTest {
         assertEquals(1, parentMouseDownCalls.get());
     }
 
+    private static Element createWheelScroller(Document document, Element target) {
+        Element scroller = new Element(document, "div");
+        scroller.setAttribute("style", "width:120px;height:80px;overflow:auto");
+        target.setAttribute("style", "display:block;width:80px;height:40px");
+        Element spacer = new Element(document, "div");
+        spacer.setAttribute("style", "height:160px");
+        document.appendChild(scroller);
+        scroller.appendChild(target);
+        scroller.appendChild(spacer);
+        document.commitRenderState();
+        assertTrue(scroller.hasVerticalScrollRange());
+        assertSame(target, document.hitTest(new Position(20, 20)));
+        return scroller;
+    }
+
     @Test
     void realWheelPathScrollsNearestScrollableAncestor() {
         Document document = createDocument();
-        Element scroller = new HeadlessScroller(document);
-        Element child = new Element(document, "div");
-        document.appendChild(scroller);
-        scroller.appendChild(child);
-        scroller.setAttribute("style", "overflow: auto;");
-        scroller.scrollHeight = 200;
-        scroller.scrollWidth = 100;
-        document.commitRenderState();
-        setRelativeHitBox(document.body, 0, 0, 240, 240);
-        setRelativeHitBox(scroller, 10, 10, 100, 60);
-        setRelativeHitBox(child, 5, 5, 80, 20);
-        setPaintOrder(document, scroller, child);
+        Element scroller = createWheelScroller(document, new Element(document, "div"));
 
         AtomicInteger scrollCalls = new AtomicInteger();
         scroller.addEventListener("scroll", event -> scrollCalls.incrementAndGet());
@@ -1348,17 +1352,7 @@ class ElementBindingTest {
     void trustedMouseDispatchCarriesIntoDerivedFocusAndScrollEvents() {
         Document document = createDocument();
         Input input = new HeadlessInput(document);
-        Element scroller = new HeadlessScroller(document);
-        document.appendChild(scroller);
-        scroller.appendChild(input);
-        scroller.setAttribute("style", "overflow: auto;");
-        scroller.scrollHeight = 200;
-        scroller.scrollWidth = 100;
-        document.commitRenderState();
-        setRelativeHitBox(document.body, 0, 0, 240, 240);
-        setRelativeHitBox(scroller, 10, 10, 120, 80);
-        setRelativeHitBox(input, 5, 5, 80, 20);
-        setPaintOrder(document, scroller, input);
+        Element scroller = createWheelScroller(document, input);
 
         AtomicInteger focusCalls = new AtomicInteger();
         AtomicInteger scrollCalls = new AtomicInteger();

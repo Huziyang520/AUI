@@ -4,12 +4,13 @@ import com.sighs.apricityui.ApricityUI;
 import com.sighs.apricityui.client.Client;
 import com.sighs.apricityui.client.gui.pip.ApricityUiPipRenderState;
 import com.sighs.apricityui.client.gui.pip.ApricityUiPipRenderer;
-import com.sighs.apricityui.dev.DevTools;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 /**
  * Registers the AUI overlay as a GUI layer (in-game HUD) and its PIP renderer,
@@ -34,7 +35,7 @@ public final class ApricityGuiLayers {
             if (Minecraft.getInstance().options.hideGui) return;
             // Keep DevTools' world-window hover state in sync even when no
             // Minecraft Screen exists (ported from 1.21.1's RenderGuiEvent hook).
-            DevTools.handleInspectMouseMove(
+            TOOLS.handleInspectMouseMove(
                     Client.getMousePositionDirectly());
             submitOverlay(guiGraphics);
             Client.drawFrameTimingHud(guiGraphics);

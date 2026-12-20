@@ -12,6 +12,8 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.common.EventBusSubscriber;
 import org.lwjgl.glfw.GLFW;
 
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
+
 @EventBusSubscriber(modid = ApricityUI.MODID, value = Dist.CLIENT)
 public class Keybindings {
     public static final KeyMapping RELEASE_MOUSE = new KeyMapping("key.apricityui.release_mouse",
@@ -50,7 +52,9 @@ public class Keybindings {
     public static void registerKeyMapping(RegisterKeyMappingsEvent event) {
         event.register(RELEASE_MOUSE);
         event.register(RELOAD);
-        event.register(DEV_TOOLS);
-        event.register(RESOURCE_MANAGER);
+        if (TOOLS.available()) {
+            event.register(DEV_TOOLS);
+            event.register(RESOURCE_MANAGER);
+        }
     }
 }

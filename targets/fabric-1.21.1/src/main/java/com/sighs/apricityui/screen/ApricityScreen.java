@@ -2,7 +2,6 @@ package com.sighs.apricityui.screen;
 
 import com.sighs.apricityui.ApricityUI;
 import com.sighs.apricityui.client.Client;
-import com.sighs.apricityui.dev.resource.ResourcePreviewDialog;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.dev.perf.PageOpenTiming;
 import com.sighs.apricityui.event.Event;
@@ -23,6 +22,8 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 import com.sighs.apricityui.viewport.ApricityViewport;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 public class ApricityScreen extends Screen implements AuiLinkedScreen {
     private final String templatePath;
@@ -144,7 +145,7 @@ public class ApricityScreen extends Screen implements AuiLinkedScreen {
             }
             // Draw the resource preview right after its owning document so the
             // previewed HTML stays below the DevTools tool document (and toasts).
-            ResourcePreviewDialog.draw(guiGraphics.pose(), linkedDocument);
+            TOOLS.drawPreview(guiGraphics.pose(), linkedDocument);
             Base.drawPersistentScreenDocuments(guiGraphics.pose(), linkedDocument);
             guiGraphics.flush();
             Cursor.drawPseudoCursor(guiGraphics.pose());

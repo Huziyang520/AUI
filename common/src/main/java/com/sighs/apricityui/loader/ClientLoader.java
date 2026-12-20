@@ -1,8 +1,6 @@
 package com.sighs.apricityui.loader;
 
 import com.sighs.apricityui.ApricityUI;
-import com.sighs.apricityui.dev.DevTools;
-import com.sighs.apricityui.dev.ResourceManager;
 import com.sighs.apricityui.render.BackgroundPainter;
 import com.sighs.apricityui.ui.ToastManager;
 import com.sighs.apricityui.task.AbstractAsyncHandler;
@@ -32,6 +30,8 @@ import java.util.*;
 import java.util.function.BiConsumer;
 
 import com.sighs.apricityui.world.WorldWindow;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 public class ClientLoader extends Loader {
     private static final Object STATIC_RESOURCE_CACHE_LOCK = new Object();
@@ -115,8 +115,7 @@ public class ClientLoader extends Loader {
         long refreshStartNs = System.nanoTime();
         Document.refreshAll();
         WorldWindow.windows.forEach(worldWindow -> worldWindow.document.refresh());
-        DevTools.refresh();
-        ResourceManager.refresh();
+        TOOLS.refresh();
         long refreshCostMs = (System.nanoTime() - refreshStartNs) / 1_000_000L;
 
         long totalCostMs = (System.nanoTime() - beginNs) / 1_000_000L;

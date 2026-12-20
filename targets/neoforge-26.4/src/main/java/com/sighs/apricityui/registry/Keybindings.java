@@ -12,6 +12,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.common.EventBusSubscriber;
 
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
+
 /**
  * AUI's keybindings.
  *
@@ -62,7 +64,9 @@ public class Keybindings {
     public static void registerKeyMapping(RegisterKeyMappingsEvent event) {
         event.register(RELEASE_MOUSE);
         event.register(RELOAD);
-        event.register(DEV_TOOLS);
-        event.register(RESOURCE_MANAGER);
+        if (TOOLS.available()) {
+            event.register(DEV_TOOLS);
+            event.register(RESOURCE_MANAGER);
+        }
     }
 }

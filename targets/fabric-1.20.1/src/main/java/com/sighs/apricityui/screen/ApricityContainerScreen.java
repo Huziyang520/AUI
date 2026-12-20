@@ -1,6 +1,5 @@
 package com.sighs.apricityui.screen;
 
-import com.sighs.apricityui.dev.resource.ResourcePreviewDialog;
 import com.sighs.apricityui.dom.SlotContentRules;
 import com.sighs.apricityui.element.AUIItem;
 import com.sighs.apricityui.init.Document;
@@ -38,6 +37,8 @@ import java.util.Set;
 
 import com.sighs.apricityui.client.Client;
 import com.sighs.apricityui.viewport.ApricityViewport;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 public class ApricityContainerScreen<M extends ApricityContainerMenu> extends AbstractContainerScreen<M> implements AuiLinkedScreen {
     private final List<RenderNode.ItemNode> floatingItemNodes = new ArrayList<>();
@@ -210,7 +211,7 @@ public class ApricityContainerScreen<M extends ApricityContainerMenu> extends Ab
 
             super.render(guiGraphics, mouseX, mouseY, partialTick);
             drawLinkedDocument(guiGraphics);
-            ResourcePreviewDialog.draw(guiGraphics.pose(), linkedDocument);
+            TOOLS.drawPreview(guiGraphics.pose(), linkedDocument);
             drawSlotHoverTooltipByElement(guiGraphics, mouseX, mouseY);
             Base.drawPersistentScreenDocuments(guiGraphics.pose(), linkedDocument);
             guiGraphics.flush();

@@ -71,7 +71,7 @@ import java.util.concurrent.CompletableFuture;
  * </ul>
  */
 @ElementRegister(Iframe.TAG_NAME)
-public class Iframe extends Element {
+public class Iframe extends Element implements EmbeddedFrame {
     public static final String TAG_NAME = "IFRAME";
 
     /**

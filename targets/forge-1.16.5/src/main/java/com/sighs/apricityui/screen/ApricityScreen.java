@@ -3,7 +3,6 @@ package com.sighs.apricityui.screen;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.sighs.apricityui.ApricityUI;
 import com.sighs.apricityui.client.Client;
-import com.sighs.apricityui.dev.resource.ResourcePreviewDialog;
 import com.sighs.apricityui.forge.RenderService;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.dev.perf.PageOpenTiming;
@@ -26,6 +25,8 @@ import org.lwjgl.glfw.GLFW;
 import javax.annotation.Nonnull;
 
 import com.sighs.apricityui.viewport.ApricityViewport;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 public class ApricityScreen extends Screen implements AuiLinkedScreen {
     private final String templatePath;
@@ -145,7 +146,7 @@ public class ApricityScreen extends Screen implements AuiLinkedScreen {
                 }
                 Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
             }
-            ResourcePreviewDialog.draw(poseStack, linkedDocument);
+            TOOLS.drawPreview(poseStack, linkedDocument);
             Base.drawPersistentScreenDocuments(poseStack, linkedDocument);
             Minecraft.getInstance().renderBuffers().bufferSource().endBatch();
             Cursor.drawPseudoCursor(poseStack);

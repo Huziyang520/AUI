@@ -36,6 +36,8 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.joml.Matrix4f;
 
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
+
 public final class ApricityUIFabricClient implements ClientModInitializer {
     /**
      * HUD 元素 id；AUI overlay 排在其他 HUD 元素之后，保证盖在原版 HUD 上。
@@ -45,8 +47,10 @@ public final class ApricityUIFabricClient implements ClientModInitializer {
     private static void registerKeys() {
         KeyMappingHelper.registerKeyMapping(Keybindings.RELEASE_MOUSE);
         KeyMappingHelper.registerKeyMapping(Keybindings.RELOAD);
-        KeyMappingHelper.registerKeyMapping(Keybindings.DEV_TOOLS);
-        KeyMappingHelper.registerKeyMapping(Keybindings.RESOURCE_MANAGER);
+        if (TOOLS.available()) {
+            KeyMappingHelper.registerKeyMapping(Keybindings.DEV_TOOLS);
+            KeyMappingHelper.registerKeyMapping(Keybindings.RESOURCE_MANAGER);
+        }
     }
 
     public void onInitializeClient() {

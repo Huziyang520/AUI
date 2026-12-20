@@ -1,8 +1,6 @@
 package com.sighs.apricityui.client;
 
 import com.sighs.apricityui.ApricityUI;
-import com.sighs.apricityui.dev.DevTools;
-import com.sighs.apricityui.dev.ResourceManager;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.init.Element;
 import com.sighs.apricityui.parser.HTML;
@@ -16,6 +14,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import org.lwjgl.glfw.GLFW;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 /**
  * Render smoke test for the 26.1 migration.
@@ -80,8 +80,8 @@ public final class ClientRuntimeSelfTest {
                 && tickCounter < START_DELAY_TICKS + TEMPLATE_WAIT_TICKS) return;
 
         try {
-            ResourceManager.close();
-            ResourceManager.open();
+            TOOLS.closeResourceManager();
+            TOOLS.openResourceManager();
             ApricityUI.LOGGER.info("[AUI SelfTest] opened resource manager");
             if (isMetaDialogScenario()) {
                 openDevToolsOnResourceManager();
@@ -104,7 +104,7 @@ public final class ClientRuntimeSelfTest {
             openFailure = "resource manager document not found for devtools selection";
             return;
         }
-        if (!DevTools.selectDocument(target)) {
+        if (!TOOLS.selectDocument(target)) {
             openFailure = "DevTools.selectDocument(resource manager) returned false";
             return;
         }
@@ -117,7 +117,7 @@ public final class ClientRuntimeSelfTest {
     private static void maybeOpenDialog() {
         if (tickCounter - openTick < RENDER_WARMUP_TICKS) return;
 
-        Document toolDocument = DevTools.getToolDocument();
+        Document toolDocument = TOOLS.getToolDocument();
         Element metaButton = toolDocument == null ? null : toolDocument.querySelector("#metaButton");
         if (metaButton == null) {
             openFailure = "devtools #metaButton not found";
@@ -147,7 +147,7 @@ public final class ClientRuntimeSelfTest {
      */
     private static void runInspectPickTest() {
         try {
-            Document tool = DevTools.getToolDocument();
+            Document tool = TOOLS.getToolDocument();
             if (tool == null) return;
             Element pickBtn = tool.querySelector("#pickBtn");
             if (pickBtn == null) return;
@@ -168,7 +168,7 @@ public final class ClientRuntimeSelfTest {
 
         List<String> failures = new ArrayList<>();
         if (openFailure != null) failures.add(openFailure);
-        if (openFailure == null && !ResourceManager.isOpen()) {
+        if (openFailure == null && !TOOLS.isResourceManagerOpen()) {
             failures.add("resource manager did not remain open");
         }
         if (isMetaDialogScenario()) validateMetaDialog(failures);
@@ -195,7 +195,7 @@ public final class ClientRuntimeSelfTest {
      * Structural check that the meta dialog actually opened (visual check is the screenshot).
      */
     private static void validateMetaDialog(List<String> failures) {
-        Document toolDocument = DevTools.getToolDocument();
+        Document toolDocument = TOOLS.getToolDocument();
         if (toolDocument == null || toolDocument.body == null) {
             failures.add("devtools document/body missing at assert time");
             return;

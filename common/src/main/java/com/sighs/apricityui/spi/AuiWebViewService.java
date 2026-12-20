@@ -14,8 +14,8 @@ import java.nio.ByteBuffer;
  * <p>headless default implementation is the unavailable backend:
  * {@link AuiServices.Defaults#WEBVIEW} reports {@code isAvailable() == false} and
  * {@code create(...) == null}, so the element can degrade to a placeholder without
- * a null check at every call site. In game the Windows backend is installed by
- * {@code NativeWebViewService} from each loader's client bootstrap.</p>
+ * a null check at every call site. Lite keeps this default; the full build installs
+ * {@code NativeWebViewService} during client startup.</p>
  *
  * <p>Threading: every method is safe to call from the tick/render thread and never
  * blocks on the browser. Pixels arrive asynchronously through {@link View#channel()},

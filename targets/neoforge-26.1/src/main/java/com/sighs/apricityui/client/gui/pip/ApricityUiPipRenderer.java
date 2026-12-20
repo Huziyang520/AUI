@@ -7,7 +7,6 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.sighs.apricityui.dev.resource.ResourcePreviewDialog;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.neoforge.RenderService;
 import com.sighs.apricityui.render.Base;
@@ -19,6 +18,8 @@ import net.minecraft.client.gui.render.pip.PictureInPictureRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import org.joml.Matrix4f;
 import org.jspecify.annotations.NonNull;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 /**
  * Renders AUI documents into the PIP texture.
@@ -122,7 +123,7 @@ public final class ApricityUiPipRenderer extends PictureInPictureRenderer<Aprici
                     // normal document pass and draw themselves inside the owner's
                     // viewport. Draw them right after the owner so the previewed
                     // HTML stays below the DevTools tool document and the toast.
-                    ResourcePreviewDialog.draw(guiPose, document);
+                    TOOLS.drawPreview(guiPose, document);
                 }
                 // Floating container items share the same PoseStack backend but
                 // must not inherit the final document's clip or stencil state.
