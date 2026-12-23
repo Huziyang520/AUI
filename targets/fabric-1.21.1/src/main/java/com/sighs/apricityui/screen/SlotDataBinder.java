@@ -12,6 +12,7 @@ import com.sighs.apricityui.element.AUISlot;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.init.Element;
 import com.sighs.apricityui.layout.Position;
+import com.sighs.apricityui.render.FloatingItem;
 import com.sighs.apricityui.util.common.NormalizeUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.Slot;
@@ -263,26 +264,11 @@ public final class SlotDataBinder {
                 && binding.slotElement().containsSlotPoint(documentMouse.x, documentMouse.y);
     }
 
-    /**
-     * 获取槽位的视觉属性。
-     */
-    public SlotVisual resolveSlotVisual(Slot slot) {
-        if (slot == null) return SlotVisual.DEFAULT;
-        int index = menu.slots.indexOf(slot);
-        if (index < 0) return SlotVisual.DEFAULT;
-
-        SlotBinding binding = bindingsByGlobalIndex.get(index);
-        if (binding == null) return SlotVisual.DEFAULT;
-
-        AUISlot slotElement = binding.slotElement();
-        return new SlotVisual(
-                !slotElement.shouldRenderItem(),
-                slotElement.isDisabled(),
-                slotElement.shouldRenderItem(),
-                scaleSlotSize(slotElement.resolveSlotSizeHint(16)),
-                (float) Math.max(0.01D, slotElement.resolveIconScale(1.0F) * viewportScaleX),
-                slotElement.resolveZIndex(0)
-        );
+    public double floatingItemScale(Slot slot) {
+        if (slot == null) return 1.0D;
+        SlotBinding binding = bindingsByGlobalIndex.get(menu.slots.indexOf(slot));
+        if (binding == null) return 1.0D;
+        return FloatingItem.sourceScale(binding.itemElement(), binding.slotElement().resolveIconScale(1.0F));
     }
 
     /**
@@ -365,10 +351,6 @@ public final class SlotDataBinder {
         return document.screenToDocumentPosition(new Position(mouseX, mouseY));
     }
 
-    private int scaleSlotSize(int logicalSize) {
-        return Math.max(1, (int) Math.round(Math.max(1, logicalSize) * viewportScaleX));
-    }
-
     private String resolveImplicitContainerId(Document document, Container container) {
         int index = 0;
         for (Element element : document.getElements()) {
@@ -388,20 +370,6 @@ public final class SlotDataBinder {
         public SlotItemState {
             stack = stack == null ? ItemStack.EMPTY : stack;
         }
-    }
-
-    /**
-     * 槽位视觉属性。
-     */
-    public record SlotVisual(
-            boolean hidden,
-            boolean disabled,
-            boolean renderItem,
-            int slotSize,
-            float iconScale,
-            int zIndex
-    ) {
-        public static final SlotVisual DEFAULT = new SlotVisual(false, false, true, 16, 1.0F, 0);
     }
 
     private record SlotBinding(AUISlot slotElement, AUIItem itemElement, int globalIndex, int localIndex) {

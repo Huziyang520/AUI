@@ -131,18 +131,8 @@ public final class ApricityUiPipRenderer extends PictureInPictureRenderer<Aprici
                 guiPose.pushPose();
                 guiPose.translate(0.0F, 0.0F, flatLayers.overlayZ());
                 try {
-                    for (ApricityUiPipRenderState.FloatingItem item : renderState.floatingItems().items()) {
-                        RenderNode.ItemNode.positioned(
-                                item::stack,
-                                item.x(),
-                                item.y(),
-                                1.0D,
-                                232,
-                                true,
-                                item.overlayText(),
-                                item.decorationOffsetY(),
-                                false
-                        ).render(guiPose);
+                    for (RenderNode.ItemNode item : renderState.floatingItems().items()) {
+                        item.render(guiPose);
                     }
                 } finally {
                     guiPose.popPose();

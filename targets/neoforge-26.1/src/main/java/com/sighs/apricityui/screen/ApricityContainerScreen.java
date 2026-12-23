@@ -11,6 +11,7 @@ import com.sighs.apricityui.event.Event;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.init.Element;
 import com.sighs.apricityui.layout.Size;
+import com.sighs.apricityui.render.FloatingItem;
 import com.sighs.apricityui.style.Cursor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -21,6 +22,7 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
@@ -45,6 +47,7 @@ import java.util.Set;
 public class ApricityContainerScreen<M extends ApricityContainerMenu> extends AbstractContainerScreen<M> implements AuiLinkedScreen {
     private Document linkedDocument;
     private SlotDataBinder slotBinder;
+    private double floatingItemScale = 1.0D;
     private ApricityUiPipRenderState.FloatingItemBatch floatingItems =
             new ApricityUiPipRenderState.FloatingItemBatch();
 
@@ -119,9 +122,31 @@ public class ApricityContainerScreen<M extends ApricityContainerMenu> extends Ab
         return true;
     }
 
+    @Override
+    protected void slotClicked(Slot slot, int slotId, int button, ContainerInput input) {
+        ItemStack before = menu.getCarried();
+        super.slotClicked(slot, slotId, button, input);
+        ItemStack after = menu.getCarried();
+        if (after.isEmpty()) {
+            floatingItemScale = 1.0D;
+        } else if (slot != null && slotBinder != null && (before.isEmpty() || (input == ContainerInput.PICKUP && after != before))) {
+            // Pickups and swaps change the source. Placing part of a stack keeps it.
+            floatingItemScale = slotBinder.floatingItemScale(slot);
+        }
+    }
+
     public void captureFloatingItem(ItemStack stack, int x, int y, String overlayText) {
-        int decorationOffsetY = draggingItem.isEmpty() ? 0 : -8;
-        floatingItems.add(stack, x, y, overlayText, decorationOffsetY);
+        if (linkedDocument == null || stack == null) return;
+        if (stack.isEmpty() && (overlayText == null || overlayText.isBlank())) return;
+
+        boolean dragging = !draggingItem.isEmpty();
+        if (dragging && slotBinder != null) {
+            floatingItemScale = slotBinder.floatingItemScale(clickedSlot);
+        }
+        floatingItems.add(FloatingItem.inGui(
+                linkedDocument, stack.copy(), x, y,
+                floatingItemScale, overlayText, dragging ? -8 : 0
+        ));
     }
 
     @Override

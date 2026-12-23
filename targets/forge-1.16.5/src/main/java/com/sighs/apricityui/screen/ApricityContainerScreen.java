@@ -16,6 +16,7 @@ import com.sighs.apricityui.element.AUISlot;
 import com.sighs.apricityui.screen.SlotDataBinder;
 import com.sighs.apricityui.render.Base;
 import com.sighs.apricityui.render.DocumentLayerOrder;
+import com.sighs.apricityui.render.FloatingItem;
 import com.sighs.apricityui.render.FrameTimingHud;
 import com.sighs.apricityui.render.Mask;
 import com.sighs.apricityui.render.PoseMatrices;
@@ -27,6 +28,7 @@ import com.sighs.apricityui.layout.Size;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.inventory.ContainerScreen;
 import net.minecraft.inventory.container.Container;
+import net.minecraft.inventory.container.ClickType;
 import net.minecraft.inventory.container.Slot;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.entity.player.PlayerInventory;
@@ -47,6 +49,7 @@ public class ApricityContainerScreen<M extends ApricityContainerMenu> extends Co
     private final List<RenderNode.ItemNode> floatingItemNodes = new ArrayList<>();
     private Document linkedDocument;
     private SlotDataBinder slotBinder;
+    private double floatingItemScale = 1.0D;
 
     public ApricityContainerScreen(M menu, PlayerInventory inventory, ITextComponent title) {
         super(menu, inventory, title);
@@ -118,30 +121,30 @@ public class ApricityContainerScreen<M extends ApricityContainerMenu> extends Co
         return true;
     }
 
+    @Override
+    protected void slotClicked(Slot slot, int slotId, int button, ClickType input) {
+        ItemStack before = inventory.getCarried();
+        super.slotClicked(slot, slotId, button, input);
+        ItemStack after = inventory.getCarried();
+        if (after.isEmpty()) {
+            floatingItemScale = 1.0D;
+        } else if (slot != null && slotBinder != null && (before.isEmpty() || (input == ClickType.PICKUP && after != before))) {
+            // Pickups and swaps change the source. Placing part of a stack keeps it.
+            floatingItemScale = slotBinder.floatingItemScale(slot);
+        }
+    }
+
     public void captureFloatingItem(ItemStack stack, int relativeX, int relativeY, String overlayText) {
         if (linkedDocument == null || stack == null) return;
         if (stack.isEmpty() && (overlayText == null || overlayText.isBlank())) return;
 
-        int screenX = relativeX + leftPos;
-        int screenY = relativeY + topPos;
-        ItemStack snapshot = stack.copy();
-        Position position = linkedDocument.screenToDocumentPosition(
-                new Position(screenX, screenY)
-        );
-        int decorationScreenOffset = renderState().apricityui$draggingItem().isEmpty() ? 0 : -8;
-        Position decorationPosition = linkedDocument.screenToDocumentPosition(
-                new Position(screenX, screenY + decorationScreenOffset)
-        );
-        floatingItemNodes.add(RenderNode.ItemNode.positioned(
-                () -> snapshot,
-                position.x,
-                position.y,
-                1.0D,
-                232,
-                true,
-                overlayText,
-                decorationPosition.y - position.y,
-                false
+        boolean dragging = !renderState().apricityui$draggingItem().isEmpty();
+        if (dragging && slotBinder != null) {
+            floatingItemScale = slotBinder.floatingItemScale(renderState().apricityui$clickedSlot());
+        }
+        floatingItemNodes.add(FloatingItem.inDocument(
+                linkedDocument, stack.copy(), relativeX + leftPos, relativeY + topPos,
+                floatingItemScale, overlayText, dragging ? -8 : 0
         ));
     }
 

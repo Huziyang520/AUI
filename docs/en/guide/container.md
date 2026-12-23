@@ -182,7 +182,9 @@ After binding, the framework syncs each HTML slot's coordinates, size, and disab
 | `render-bg` / `render-item` | Individual control |
 | `--aui-slot-render-bg` / `--aui-slot-render-item` | CSS version, takes priority over HTML attributes |
 
-**Size and appearance**: `size` (or `slot-size` / `--aui-slot-size`) controls the logical size and participates in hit-testing and item centering; `iconScale` (`--aui-slot-icon-scale`) scales the item; `zIndex` (`--aui-slot-z`) controls draw order.
+**Size and appearance** depend on the slot attributes. `size` (or `slot-size` / `--aui-slot-size`) controls the logical size used for hit-testing and item centering. `zIndex` (`--aui-slot-z`) controls draw order.
+
+Use `iconScale="2"` to double the item icon's size. The CSS property `--aui-slot-icon-scale` takes precedence over `iconScale`. The default is 1 when neither is set. When you pick up an item from a bound slot, the icon keeps the source slot's scale as you move over other slots. It also follows page zoom.
 
 Write display item expressions inside `<item>` or `<ingredient>`, not directly in `<slot>`; for the syntax, Ingredient JSON, item-tag candidates, and cycling options, see [Minecraft Item and Recipe Elements](mc-elements).
 

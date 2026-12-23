@@ -182,7 +182,9 @@ HTML 里的 `slot-index` 是**容器内的本地索引**，和服务端全局菜
 | `render-bg` / `render-item` | 单独控制 |
 | `--aui-slot-render-bg` / `--aui-slot-render-item` | CSS 版，优先于 HTML 属性 |
 
-**尺寸和外观**：`size`（或 `slot-size` / `--aui-slot-size`）控制逻辑尺寸，参与命中和物品居中；`iconScale`（`--aui-slot-icon-scale`）物品缩放；`zIndex`（`--aui-slot-z`）绘制层级。
+**尺寸和外观** 由槽位的几个属性控制。`size`（或 `slot-size` / `--aui-slot-size`）控制逻辑尺寸，参与命中和物品居中。`zIndex`（`--aui-slot-z`）控制绘制层级。
+
+用 `iconScale="2"` 可以把物品图标放大到 2 倍。CSS 变量 `--aui-slot-icon-scale` 优先于 `iconScale`，两者都没设置时默认为 1 倍。从真实槽位拿起物品后，图标会保留来源槽位的缩放，移到其他槽位上方时大小不变。缩放整个页面时，图标也会跟着缩放。
 
 展示槽位的物品表达式写在 `<item>` 或 `<ingredient>` 的文本里，不要直接写在 `<slot>` 中；语法、JSON Ingredient、标签候选和轮播设置见[MC 物品与配方元素](mc-elements)。
 

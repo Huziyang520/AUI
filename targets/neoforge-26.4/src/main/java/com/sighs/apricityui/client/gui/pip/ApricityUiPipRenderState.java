@@ -1,10 +1,10 @@
 package com.sighs.apricityui.client.gui.pip;
 
+import com.sighs.apricityui.render.RenderNode;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState;
-import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -64,26 +64,15 @@ public record ApricityUiPipRenderState(
 
     /** Mutable frame payload with identity-based equality for PIP renderer reuse. */
     public static final class FloatingItemBatch {
-        private final List<FloatingItem> items = new ArrayList<>();
+        private final List<RenderNode.ItemNode> items = new ArrayList<>();
 
-        public void add(ItemStack stack, int x, int y, String overlayText, float decorationOffsetY) {
-            if (stack == null) return;
-            if (stack.isEmpty() && (overlayText == null || overlayText.isBlank())) return;
-            items.add(new FloatingItem(stack.copy(), x, y, overlayText, decorationOffsetY));
+        public void add(RenderNode.ItemNode item) {
+            items.add(item);
         }
 
-        public List<FloatingItem> items() {
+        public List<RenderNode.ItemNode> items() {
             return List.copyOf(items);
         }
-    }
-
-    public record FloatingItem(
-            ItemStack stack,
-            int x,
-            int y,
-            String overlayText,
-            float decorationOffsetY
-    ) {
     }
 
     @Override
