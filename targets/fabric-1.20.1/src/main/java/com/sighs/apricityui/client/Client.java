@@ -4,9 +4,6 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.sighs.apricityui.ApricityUI;
-import com.sighs.apricityui.dev.DevTools;
-import com.sighs.apricityui.dev.ResourceManager;
-import com.sighs.apricityui.dev.resource.ResourcePreviewDialog;
 import com.sighs.apricityui.event.KeyEvent;
 import com.sighs.apricityui.event.MouseEvent;
 import com.sighs.apricityui.init.Document;
@@ -37,6 +34,8 @@ import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
+
 /**
  * Shared client facade used by common rendering code.
  */
@@ -51,7 +50,7 @@ public final class Client {
         Minecraft minecraft = Minecraft.getInstance();
         CursorReleaseController.tick();
         FrameScheduler.tick();
-        DevTools.drainLogs();
+        TOOLS.drainLogs();
         MouseMoveEngine.poll(Client::getMousePosition);
         Window window = minecraft.getWindow();
         int width = window.getScreenWidth();
@@ -80,7 +79,7 @@ public final class Client {
         if (minecraft.screen instanceof ApricityContainerScreen<?> || minecraft.screen instanceof ApricityScreen) return;
         Position mousePosition = getMousePosition();
         Tooltip.moveActiveFromScreen(mousePosition);
-        DevTools.handleInspectMouseMove(mousePosition);
+        TOOLS.handleInspectMouseMove(mousePosition);
         FrameTimingHud.beginFrame();
         try {
             Base.drawPersistentScreenDocuments(graphics.pose(), null);
@@ -101,13 +100,13 @@ public final class Client {
         if (Minecraft.getInstance().options.hideGui) return;
         Position mousePosition = getMousePosition();
         Tooltip.moveActiveFromScreen(mousePosition);
-        DevTools.handleInspectMouseMove(mousePosition);
+        TOOLS.handleInspectMouseMove(mousePosition);
         FrameTimingHud.beginFrame();
         try {
             Base.FlatLayerPlan flatLayers = Base.planFlatLayers();
             for (Document document : flatLayers.orderedDocuments()) {
                 Base.drawOverlayDocument(graphics.pose(), document, flatLayers.baseZOf(document));
-                ResourcePreviewDialog.draw(graphics.pose(), document);
+                TOOLS.drawPreview(graphics.pose(), document);
             }
             graphics.flush();
             Cursor.drawPseudoCursor(graphics.pose());

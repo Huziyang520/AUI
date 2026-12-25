@@ -3,10 +3,8 @@ package com.sighs.apricityui.render;
 import com.sighs.apricityui.behavior.richtext.RichTextEditing;
 import com.sighs.apricityui.behavior.richtext.RichTextRange;
 import com.sighs.apricityui.behavior.richtext.RichTextSelection;
-import com.sighs.apricityui.dev.DevTools;
-import com.sighs.apricityui.dev.ResourceManager;
 import com.sighs.apricityui.element.AbstractText;
-import com.sighs.apricityui.element.Iframe;
+import com.sighs.apricityui.element.EmbeddedFrame;
 import com.sighs.apricityui.element.Input;
 import com.sighs.apricityui.element.RichText;
 import com.sighs.apricityui.element.Select;
@@ -24,6 +22,8 @@ import com.sighs.apricityui.world.WorldWindow;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 public class Operation {
     private static final long KEY_DEDUP_WINDOW_NS = 5_000_000L; // 5ms
@@ -46,7 +46,7 @@ public class Operation {
         lastDevToolsInspectConsumed = false;
         mouseButtons |= buttonMask(button);
         Position mousePosition = getMousePositionDirectly();
-        if (DevTools.handleInspectMouseDown(mousePosition, button)) {
+        if (TOOLS.handleInspectMouseDown(mousePosition, button)) {
             lastDevToolsInspectConsumed = true;
             return true;
         }
@@ -63,7 +63,7 @@ public class Operation {
     public static boolean onMouseUp(int button) {
         lastDevToolsInspectConsumed = false;
         mouseButtons &= ~buttonMask(button);
-        if (DevTools.handleInspectMouseUp(button)) {
+        if (TOOLS.handleInspectMouseUp(button)) {
             lastDevToolsInspectConsumed = true;
             return true;
         }
@@ -165,7 +165,7 @@ public class Operation {
             } else if (focusedElement instanceof RichText richText && richText.canEditText()) {
                 Event.runTrustedAction(() -> RichTextEditing.insertText(richText, content));
                 shouldCancel = true;
-            } else if (focusedElement instanceof Iframe iframe && iframe.canEditText()) {
+            } else if (focusedElement instanceof EmbeddedFrame iframe && iframe.canEditText()) {
                 // <iframe> 的内容由宿主 web view 承载，字符直接转发给它自己的编辑链。
                 Event.runTrustedAction(() -> iframe.insertText(content));
                 shouldCancel = true;
@@ -457,7 +457,7 @@ public class Operation {
         if (focusedElement instanceof RichText richText && richText.canEditText()) {
             return isTextEntryKey(key);
         }
-        if (focusedElement instanceof Iframe iframe && iframe.canEditText()) {
+        if (focusedElement instanceof EmbeddedFrame iframe && iframe.canEditText()) {
             // 焦点在 web view 上时，字符键属于页面，不能让 Minecraft 快捷键抢走。
             return isTextEntryKey(key);
         }
@@ -490,12 +490,12 @@ public class Operation {
     private static boolean handleFrameworkShortcut(int key) {
         // 未绑定的快捷键（-1）不能和未知按键（同样可能是 -1）匹配，否则未知按键会
         // 误触发所有未绑定快捷键。
-        if (AuiKeyService.matches(key, AuiServices.keys().devToolsKey())) {
-            DevTools.toggle();
+        if (TOOLS.available() && AuiKeyService.matches(key, AuiServices.keys().devToolsKey())) {
+            TOOLS.toggleInspector();
             return true;
         }
-        if (AuiKeyService.matches(key, AuiServices.keys().resourceManagerKey())) {
-            ResourceManager.toggle();
+        if (TOOLS.available() && AuiKeyService.matches(key, AuiServices.keys().resourceManagerKey())) {
+            TOOLS.toggleResourceManager();
             return true;
         }
         if (AuiKeyService.matches(key, AuiServices.keys().reloadKey())) {

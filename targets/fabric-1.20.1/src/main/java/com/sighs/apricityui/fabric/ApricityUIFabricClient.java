@@ -26,12 +26,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
+
 public final class ApricityUIFabricClient implements ClientModInitializer {
     private static void registerKeys() {
         KeyBindingHelper.registerKeyBinding(Keybindings.RELEASE_MOUSE);
         KeyBindingHelper.registerKeyBinding(Keybindings.RELOAD);
-        KeyBindingHelper.registerKeyBinding(Keybindings.DEV_TOOLS);
-        KeyBindingHelper.registerKeyBinding(Keybindings.RESOURCE_MANAGER);
+        if (TOOLS.available()) {
+            KeyBindingHelper.registerKeyBinding(Keybindings.DEV_TOOLS);
+            KeyBindingHelper.registerKeyBinding(Keybindings.RESOURCE_MANAGER);
+        }
     }
 
     public void onInitializeClient() {

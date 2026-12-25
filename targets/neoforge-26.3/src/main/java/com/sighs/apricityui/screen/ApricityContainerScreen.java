@@ -12,6 +12,7 @@ import com.sighs.apricityui.event.Event;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.init.Element;
 import com.sighs.apricityui.layout.Size;
+import com.sighs.apricityui.render.FloatingItem;
 import com.sighs.apricityui.style.Cursor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -50,6 +51,7 @@ public class ApricityContainerScreen<M extends ApricityContainerMenu> extends Ab
 
     private Document linkedDocument;
     private SlotDataBinder slotBinder;
+    private double floatingItemScale = 1.0D;
     private ApricityUiPipRenderState.FloatingItemBatch floatingItems =
             new ApricityUiPipRenderState.FloatingItemBatch();
 
@@ -142,10 +144,13 @@ public class ApricityContainerScreen<M extends ApricityContainerMenu> extends Ab
     }
 
     public void captureFloatingItem(ItemStack stack, int x, int y, String overlayText) {
-        // 26.1 shifted the decorations up by 8 while a stack was being dragged from a
-        // slot (vanilla's touch-drag path). 26.3 removed that machinery and draws the
-        // carried stack's decorations unshifted, so the offset is always 0.
-        floatingItems.add(stack, x, y, overlayText, 0);
+        if (linkedDocument == null || stack == null) return;
+        if (stack.isEmpty() && (overlayText == null || overlayText.isBlank())) return;
+
+        floatingItems.add(FloatingItem.inGui(
+                linkedDocument, stack.copy(), x, y,
+                floatingItemScale, overlayText, 0
+        ));
     }
 
     /**
@@ -158,12 +163,18 @@ public class ApricityContainerScreen<M extends ApricityContainerMenu> extends Ab
      */
     @Override
     protected void slotClicked(Slot slot, int slotId, int button, ContainerInput input) {
-        int carriedBefore = menu.getCarried().getCount();
+        ItemStack before = menu.getCarried();
+        boolean wasEmpty = before.isEmpty();
         super.slotClicked(slot, slotId, button, input);
-        int carriedAfter = menu.getCarried().getCount();
-        if (carriedAfter <= 0 || slot == null) {
+        ItemStack after = menu.getCarried();
+        if (after.isEmpty()) {
+            floatingItemScale = 1.0D;
+        } else if (slot != null && slotBinder != null && (wasEmpty || (input == ContainerInput.PICKUP && after != before))) {
+            floatingItemScale = slotBinder.floatingItemScale(slot);
+        }
+        if (after.isEmpty() || slot == null) {
             clearDragState();
-        } else if (carriedBefore == 0) {
+        } else if (wasEmpty) {
             dragSourceSlot = slot;
             // Right-click splits the stack, so the slot keeps the remainder and only a
             // whole pickup empties it (26.1's isSplittingStack).

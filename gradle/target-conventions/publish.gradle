@@ -37,11 +37,14 @@ tasks.named('jar', Jar) {
     from({ configurations.embeddedMarkdown.collect { zipTree(it) } }) {
         exclude 'META-INF/**'
     }
+    from('../../docs/en/ai-skill.md') {
+        rename { 'AGENTS.md' }
+    }
 }
 
 tasks.register('liteJar', Jar) {
     group = 'build'
-    description = 'Builds a lite mod jar without developer tools, resource-manager content, docs, tests, or bundled themes other than ore.'
+    description = 'Builds a lite mod jar retaining AGENTS.md but omitting WebView, developer tools, resource-manager content, docs/, tests, and themes other than ore.'
     archiveClassifier = 'lite'
 }
 def productionJarTask = tasks.findByName('remapJar') != null ?
@@ -67,17 +70,57 @@ tasks.named('liteJar', Jar).configure {
     from({ zipTree(productionJarTask.get().archiveFile.get().asFile) }) {
         exclude 'META-INF/MANIFEST.MF'
         exclude 'docs/**'
+        exclude 'assets/apricityui/native/**/*webview*'
+        exclude 'com/sighs/apricityui/dev/**'
+        exclude 'com/sighs/apricityui/webview/**'
+        exclude 'com/sighs/apricityui/element/Iframe*.class'
+        exclude 'com/sighs/apricityui/startup/BrowserStartupContext*.class'
         exclude 'assets/apricityui/apricity/devtools/**'
         exclude 'assets/apricityui/apricity/tests/**'
         exclude 'assets/apricityui/apricity/apricityui/theme/**'
     }
     from({ zipTree(productionJarTask.get().archiveFile.get().asFile) }) {
+        // Document exposes PageOpenTiming, and FilePicker uses the path and file helpers.
+        include 'com/sighs/apricityui/dev/perf/PageOpenTiming*.class'
+        include 'com/sighs/apricityui/dev/resource/ResourcePath.class'
+        include 'com/sighs/apricityui/dev/resource/ResourceFileWriter*.class'
         include 'assets/apricityui/apricity/apricityui/theme/ore/**'
     }
 }
-tasks.named('build').configure {
-    dependsOn tasks.named('liteJar')
+def liteArchive = tasks.named('liteJar', Jar).flatMap { it.archiveFile }
+def verifyLiteJar = tasks.register('verifyLiteJar') {
+    group = 'verification'
+    inputs.file(liteArchive)
+    doLast {
+        // A direct class reference (even instanceof) can break unrelated input or layout in Lite.
+        def removed = ['com/sighs/apricityui/webview/', 'com/sighs/apricityui/element/Iframe',
+                       'com/sighs/apricityui/startup/BrowserStartupContext']
+        new java.util.zip.ZipFile(liteArchive.get().asFile).withCloseable { zip ->
+            zip.entries().each { entry ->
+                if (entry.name.startsWith('assets/apricityui/native/') && entry.name.contains('webview')) {
+                    throw new GradleException("Unexpected native WebView in Lite: ${entry.name}")
+                }
+                if (!entry.name.endsWith('.class')) return
+                if (entry.name.startsWith('com/sighs/apricityui/dev/') &&
+                        !(entry.name ==~ 'com/sighs/apricityui/dev/(perf/PageOpenTiming|resource/ResourcePath|resource/ResourceFileWriter)([$][^/]*)?[.]class')) {
+                    throw new GradleException("Unexpected developer tool in Lite: ${entry.name}")
+                }
+                String bytes = zip.getInputStream(entry).withCloseable { new String(it.bytes, 'ISO-8859-1') }
+                if (removed.any { bytes.contains(it) }) {
+                    throw new GradleException("Lite class references a removed browser type: ${entry.name}")
+                }
+                def references = bytes =~ 'com/sighs/apricityui/dev/[a-zA-Z0-9_$/]+'
+                while (references.find()) {
+                    String type = references.group()
+                    if (zip.getEntry(type + '.class') == null) {
+                        throw new GradleException("Lite class ${entry.name} references missing ${type}")
+                    }
+                }
+            }
+        }
+    }
 }
+tasks.named('check').configure { dependsOn verifyLiteJar }
 
 // AUI: common/ is a shared source tree compiled into this target via source-set
 // sharing (not an included Gradle project), so the shared resources directory is
@@ -99,6 +142,7 @@ def publishMinecraftVersion = [
         neoforge : providers.gradleProperty('neoforge_121_minecraft_version')
                 .orElse(providers.gradleProperty('neoforge_261_minecraft_version'))
                 .orElse(providers.gradleProperty('neoforge_263_minecraft_version'))
+                .orElse(providers.gradleProperty('neoforge_264_minecraft_version'))
 ][publishLoader]
 
 def publishArtifactTask = tasks.findByName('remapJar') != null ?

@@ -6,7 +6,7 @@ body {
        render-bg / render-item / render 属性"的覆盖开关，写在 body 上会把 HTML 属性全部
        屏蔽掉（issue #99）。不设时 Slot.shouldRenderBackground()/shouldRenderItem()
        本来就默认 true。 */
-    --aui-slot-icon-scale: 1;
+    /* iconScale 同理。未指定缩放时由 Slot 默认使用 1 倍。 */
     --aui-slot-z: 0;
     --aui-slot-interactive: 1;
     --aui-slot-cycle: 1;

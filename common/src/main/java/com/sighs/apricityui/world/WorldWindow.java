@@ -1,7 +1,6 @@
 package com.sighs.apricityui.world;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.sighs.apricityui.dev.resource.ResourcePreviewDialog;
 import com.sighs.apricityui.event.MouseEvent;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.render.Base;
@@ -27,6 +26,8 @@ import java.util.List;
 
 import com.sighs.apricityui.parser.CSS;
 import com.sighs.apricityui.spi.AuiServices;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 public class WorldWindow {
     public static final List<WorldWindow> windows = new ArrayList<>();
@@ -346,7 +347,7 @@ public class WorldWindow {
     }
 
     private static float sanitizeFollowFactor(float value) {
-        return Float.isFinite(value) ? Mth.clamp(value, 0.0f, 1.0f) : DEFAULT_FOLLOW_FACTOR;
+        return Float.isFinite(value) ? Math.max(0.0f, Math.min(1.0f, value)) : DEFAULT_FOLLOW_FACTOR;
     }
 
     private static float sanitizeDimension(float value) {
@@ -795,7 +796,7 @@ public class WorldWindow {
             );
             try (WorldWindowRenderContext.Scope ignored = WorldWindowRenderContext.push(precision)) {
                 Base.drawDocument(poseStack, document);
-                ResourcePreviewDialog.drawInWorld(poseStack, document);
+                TOOLS.drawWorldPreview(poseStack, document);
             }
         } finally {
             Mask.popMask(poseStack, 0, 0, viewportWidth, viewportHeight, VIEWPORT_CLIP_RADIUS);

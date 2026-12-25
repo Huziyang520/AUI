@@ -22,7 +22,11 @@ public class Translation extends Span {
     }
 
     public String getTranslatedText() {
-        return Component.translatable(super.getTextContent()).getString();
+        return translateKey(super.getTextContent());
+    }
+
+    static String translateKey(String key) {
+        return Component.translatable(key).getString();
     }
 
     @Override

@@ -1,7 +1,6 @@
 package com.sighs.apricityui.client;
 
 import com.sighs.apricityui.ApricityUI;
-import com.sighs.apricityui.dev.ResourceManager;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.parser.HTML;
 import net.minecraft.client.Minecraft;
@@ -9,6 +8,8 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 /**
  * 阶段验收用的开发期 overlay：把指定的逻辑模板路径开成一个 reload-persistent 文档。
@@ -53,7 +54,7 @@ public final class DevOverlayVerificationRunner {
                 int holdSeconds = readHoldSeconds();
                 stopAtTick = holdSeconds > 0 ? holdSeconds * 20 : -1;
                 ticksSinceOpen = 0;
-                ResourceManager.open();
+                TOOLS.openResourceManager();
                 ApricityUI.LOGGER.info("[AUI DevOverlay] opened resourceManager holdSeconds={}", holdSeconds);
                 return;
             }

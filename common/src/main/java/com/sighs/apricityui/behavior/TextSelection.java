@@ -2,7 +2,7 @@ package com.sighs.apricityui.behavior;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.sighs.apricityui.element.AbstractText;
-import com.sighs.apricityui.element.Iframe;
+import com.sighs.apricityui.element.EmbeddedFrame;
 import com.sighs.apricityui.element.RichText;
 import com.sighs.apricityui.layout.Box;
 import com.sighs.apricityui.layout.Layout;
@@ -412,7 +412,7 @@ public final class TextSelection {
         // The embedded document owns its selection. Resolving an iframe to an outer text
         // unit would move focus to BODY after MouseEvent had already focused the iframe,
         // leaving mouse forwarding intact but routing every key away from the web view.
-        if (owner instanceof Iframe) return;
+        if (owner instanceof EmbeddedFrame) return;
         if (isInsideRichTextEditor(owner)) return;
         Document document = owner.document;
         if (document == null) return;

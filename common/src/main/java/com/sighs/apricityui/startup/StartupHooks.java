@@ -1,7 +1,6 @@
 package com.sighs.apricityui.startup;
 
 import com.sighs.apricityui.spi.AuiServices;
-import com.sighs.apricityui.webview.StartupLoadingOverlay;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -18,19 +17,28 @@ public final class StartupHooks {
     private static final AtomicBoolean DISPATCHED = new AtomicBoolean();
     private static final List<Method> HOOKS = new ArrayList<>();
 
-    private static volatile StartupContext CONTEXT;
+    private static final AtomicBoolean FIRST_DRAW_PENDING = new AtomicBoolean();
+    private static final StartupContext CONTEXT = createContext();
+
+    private static StartupContext createContext() {
+        // The Lite jar omits the browser implementation, not the startup event.
+        try {
+            return Class.forName("com.sighs.apricityui.startup.BrowserStartupContext")
+                    .asSubclass(StartupContext.class).getDeclaredConstructor().newInstance();
+        } catch (ClassNotFoundException lite) {
+            return new StartupContext();
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Cannot initialize startup context", failure);
+        }
+    }
 
     public static StartupContext context() {
-        StartupContext existing = CONTEXT;
-        if (existing != null) {
-            return existing;
-        }
-        synchronized (StartupHooks.class) {
-            if (CONTEXT == null) {
-                CONTEXT = new StartupContext(System.nanoTime());
-            }
-            return CONTEXT;
-        }
+        return CONTEXT;
+    }
+
+    public static void draw(Object graphics, int guiWidth, int guiHeight, int rasterWidth, int rasterHeight) {
+        if (FIRST_DRAW_PENDING.compareAndSet(true, false)) raiseScriptStartup();
+        CONTEXT.draw(graphics, guiWidth, guiHeight, rasterWidth, rasterHeight);
     }
 
     public static void dispatch() {
@@ -38,7 +46,13 @@ public final class StartupHooks {
             return;
         }
 
-        StartupLoadingOverlay.runOnceOnFirstDraw(StartupHooks::raiseScriptStartup);
+        CONTEXT.install();
+        FIRST_DRAW_PENDING.set(true);
+        dispatchHooks();
+        CONTEXT.prepare();
+    }
+
+    private static void dispatchHooks() {
         final long startedNanos = System.nanoTime();
         discover();
         if (HOOKS.isEmpty()) {

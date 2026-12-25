@@ -1,8 +1,6 @@
 package com.sighs.apricityui.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.sighs.apricityui.dev.DevTools;
-import com.sighs.apricityui.dev.resource.ResourcePreviewDialog;
 import com.sighs.apricityui.init.Document;
 import com.sighs.apricityui.init.Element;
 import com.sighs.apricityui.init.Window;
@@ -36,6 +34,8 @@ import java.util.Set;
 
 import com.sighs.apricityui.style.Transform;
 import com.sighs.apricityui.parser.CSS;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 public class Base {
     private static final float DEFAULT_DEPTH_STEP = 0.005f;
@@ -110,7 +110,7 @@ public class Base {
                 nativeDepthPending = false;
             }
             drawOverlayDocument(poseStack, document, flatLayers.baseZOf(document));
-            ResourcePreviewDialog.draw(poseStack, document);
+            TOOLS.drawPreview(poseStack, document);
         }
     }
 
@@ -353,7 +353,7 @@ public class Base {
             FontDrawer.pushDocumentPixelScale(document.getViewport().scissorScale());
             try {
                 boolean initialCommitIncomplete = !document.prepareRender();
-                if (DevTools.prepareRender(document)) {
+                if (TOOLS.prepareRender(document)) {
                     document.commitPendingStyleRecalcForRender();
                     document.commitRenderState();
                 }

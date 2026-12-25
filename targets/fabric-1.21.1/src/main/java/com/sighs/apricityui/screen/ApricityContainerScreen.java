@@ -1,6 +1,5 @@
 package com.sighs.apricityui.screen;
 
-import com.sighs.apricityui.dev.resource.ResourcePreviewDialog;
 import com.sighs.apricityui.dom.SlotContentRules;
 import com.sighs.apricityui.element.AUIItem;
 import com.sighs.apricityui.init.Document;
@@ -14,6 +13,7 @@ import com.sighs.apricityui.element.AUISlot;
 import com.sighs.apricityui.screen.SlotDataBinder;
 import com.sighs.apricityui.render.Base;
 import com.sighs.apricityui.render.DocumentLayerOrder;
+import com.sighs.apricityui.render.FloatingItem;
 import com.sighs.apricityui.render.FrameTimingHud;
 import com.sighs.apricityui.render.Mask;
 import com.sighs.apricityui.render.PoseMatrices;
@@ -29,6 +29,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
@@ -40,10 +41,13 @@ import java.util.Set;
 import com.sighs.apricityui.client.Client;
 import com.sighs.apricityui.viewport.ApricityViewport;
 
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
+
 public class ApricityContainerScreen<M extends ApricityContainerMenu> extends AbstractContainerScreen<M> implements AuiLinkedScreen {
     private final List<RenderNode.ItemNode> floatingItemNodes = new ArrayList<>();
     private Document linkedDocument;
     private SlotDataBinder slotBinder;
+    private double floatingItemScale = 1.0D;
 
     public ApricityContainerScreen(M menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -103,30 +107,30 @@ public class ApricityContainerScreen<M extends ApricityContainerMenu> extends Ab
         return true;
     }
 
+    @Override
+    protected void slotClicked(Slot slot, int slotId, int button, ClickType input) {
+        ItemStack before = menu.getCarried();
+        super.slotClicked(slot, slotId, button, input);
+        ItemStack after = menu.getCarried();
+        if (after.isEmpty()) {
+            floatingItemScale = 1.0D;
+        } else if (slot != null && slotBinder != null && (before.isEmpty() || (input == ClickType.PICKUP && after != before))) {
+            // Pickups and swaps change the source. Placing part of a stack keeps it.
+            floatingItemScale = slotBinder.floatingItemScale(slot);
+        }
+    }
+
     public void captureFloatingItem(ItemStack stack, int relativeX, int relativeY, String overlayText) {
         if (linkedDocument == null || stack == null) return;
         if (stack.isEmpty() && (overlayText == null || overlayText.isBlank())) return;
 
-        int screenX = relativeX + leftPos;
-        int screenY = relativeY + topPos;
-        ItemStack snapshot = stack.copy();
-        Position position = linkedDocument.screenToDocumentPosition(
-                new Position(screenX, screenY)
-        );
-        int decorationScreenOffset = draggingItem.isEmpty() ? 0 : -8;
-        Position decorationPosition = linkedDocument.screenToDocumentPosition(
-                new Position(screenX, screenY + decorationScreenOffset)
-        );
-        floatingItemNodes.add(RenderNode.ItemNode.positioned(
-                () -> snapshot,
-                position.x,
-                position.y,
-                1.0D,
-                232,
-                true,
-                overlayText,
-                decorationPosition.y - position.y,
-                false
+        boolean dragging = !draggingItem.isEmpty();
+        if (dragging && slotBinder != null) {
+            floatingItemScale = slotBinder.floatingItemScale(clickedSlot);
+        }
+        floatingItemNodes.add(FloatingItem.inDocument(
+                linkedDocument, stack.copy(), relativeX + leftPos, relativeY + topPos,
+                floatingItemScale, overlayText, dragging ? -8 : 0
         ));
     }
 
@@ -217,7 +221,7 @@ public class ApricityContainerScreen<M extends ApricityContainerMenu> extends Ab
 
             super.render(guiGraphics, mouseX, mouseY, partialTick);
             drawLinkedDocument(guiGraphics);
-            ResourcePreviewDialog.draw(guiGraphics.pose(), linkedDocument);
+            TOOLS.drawPreview(guiGraphics.pose(), linkedDocument);
             drawSlotHoverTooltipByElement(guiGraphics, mouseX, mouseY);
             Base.drawPersistentScreenDocuments(guiGraphics.pose(), linkedDocument);
             guiGraphics.flush();

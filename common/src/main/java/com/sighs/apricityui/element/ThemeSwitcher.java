@@ -66,8 +66,7 @@ public class ThemeSwitcher extends Element {
 
     private static final int Z_INDEX = 9990;
     private static final int BUTTON_SIZE = 44;
-    private static final int PANEL_WIDTH = 240;
-    private static final int MIN_PANEL_HEIGHT = 96;
+    private static final int PANEL_WIDTH = 300;
     /** 上方剩余空间小于这个值时优先翻到按钮下方。 */
     private static final int PANEL_MIN_ABOVE = 160;
     private static final int PANEL_GAP = 10;
@@ -111,11 +110,13 @@ public class ThemeSwitcher extends Element {
                     + ");"
                     + "pointer-events:none;";
 
-    private static final String ROW_NAME_LAYOUT =
-            "flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;";
-
-    private static final String ROW_ID_LAYOUT =
-            "flex:0 1 auto;max-width:52%;margin-left:auto;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;";
+    private static final String ROW_LAYOUT =
+            "display:block;flex:none;height:auto;padding:5px 12px;line-height:1.35;";
+    private static final String ROW_TEXT_LAYOUT =
+            "display:block;width:100%;max-width:100%;box-sizing:border-box;"
+                    + "overflow:hidden;white-space:nowrap;text-overflow:ellipsis;";
+    private static final String ROW_ID_LAYOUT = ROW_TEXT_LAYOUT
+            + "margin:0;padding:0;border:0;letter-spacing:0;text-transform:none;font-size:12px;";
 
     /**
      * 目录扫描失败时的兜底清单。正常运行时主题列表来自
@@ -314,6 +315,12 @@ public class ThemeSwitcher extends Element {
         Element.DOMTokenList classes = getClassList();
         if (!classes.contains("icon-button")) classes.add("icon-button");
         if (!classes.contains("aui-theme-switcher-button")) classes.add("aui-theme-switcher-button");
+        if (!hasAttribute("aria-label")) {
+            setAttribute("aria-label", Translation.translateKey("tooltip.apricityui.theme_switcher"));
+        }
+        if (!hasAttribute("title")) {
+            setAttribute("title", Translation.translateKey("tooltip.apricityui.theme_switcher.hint"));
+        }
         refreshButtonStyle();
         // 衬衫图标：换肤 = 换装；颜色走当前主题的 --ink。
         Element icon = Element.init(document.createElement("div"));
@@ -405,7 +412,7 @@ public class ThemeSwitcher extends Element {
         double spaceAbove = anchor.y - VIEWPORT_MARGIN - PANEL_GAP;
         double spaceBelow = viewportHeight - (anchor.y + buttonHeight) - VIEWPORT_MARGIN - PANEL_GAP;
         boolean below = spaceAbove < PANEL_MIN_ABOVE && spaceBelow > spaceAbove;
-        double maxHeight = Math.max(MIN_PANEL_HEIGHT, below ? spaceBelow : spaceAbove);
+        double maxHeight = Math.max(0, below ? spaceBelow : spaceAbove);
         double left = clamp(anchor.x, VIEWPORT_MARGIN, viewportWidth - PANEL_WIDTH - VIEWPORT_MARGIN);
 
         StringBuilder layout = new StringBuilder(PANEL_STYLE)
@@ -437,9 +444,13 @@ public class ThemeSwitcher extends Element {
             Element row = Element.init(doc.createElement("div"));
             row.setAttribute("class", "menu-item " + ROW_CLASS);
             row.setAttribute("data-theme-id", theme.id());
+            row.setAttribute("style", ROW_LAYOUT);
+            String fullName = theme.label() + " · " + theme.id();
+            row.setAttribute("title", fullName);
+            row.setAttribute("aria-label", fullName);
             row.addEventListener("click", event -> requestTheme(theme));
             Element name = Element.init(doc.createElement("span"));
-            name.setAttribute("style", ROW_NAME_LAYOUT);
+            name.setAttribute("style", ROW_TEXT_LAYOUT);
             name.setTextContent(theme.label());
             Element id = Element.init(doc.createElement("span"));
             id.setAttribute("class", "menu-shortcut");

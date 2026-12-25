@@ -12,6 +12,8 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import org.lwjgl.glfw.GLFW;
 
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
+
 @Mod.EventBusSubscriber(bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT, modid = ApricityUI.MODID)
 public class Keybindings {
     public static final KeyMapping RELEASE_MOUSE = new KeyMapping("key.apricityui.release_mouse",
@@ -53,7 +55,9 @@ public class Keybindings {
     public static void registerKeyMapping(FMLClientSetupEvent event) {
         ClientRegistry.registerKeyBinding(RELEASE_MOUSE);
         ClientRegistry.registerKeyBinding(RELOAD);
-        ClientRegistry.registerKeyBinding(DEV_TOOLS);
-        ClientRegistry.registerKeyBinding(RESOURCE_MANAGER);
+        if (TOOLS.available()) {
+            ClientRegistry.registerKeyBinding(DEV_TOOLS);
+            ClientRegistry.registerKeyBinding(RESOURCE_MANAGER);
+        }
     }
 }

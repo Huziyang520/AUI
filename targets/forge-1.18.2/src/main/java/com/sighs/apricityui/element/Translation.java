@@ -22,11 +22,11 @@ public class Translation extends Span {
     }
 
     public String getTranslatedText() {
-        // 1.18.2 没有 Component.translatable（1.19 才把 TranslatableComponent 的工厂方法搬到
-        // Component 上，同时删掉了 TranslatableComponent 这个类），所以这里用 1.18.2 的写法。
-        // 无参数的 TranslatableComponent#getString() 就是一次 Language.getOrDefault 查询，
-        // 语义与高版本的 Component.translatable(...).getString() 完全一致。
-        return new TranslatableComponent(super.getTextContent()).getString();
+        return translateKey(super.getTextContent());
+    }
+
+    static String translateKey(String key) {
+        return new TranslatableComponent(key).getString();
     }
 
     @Override

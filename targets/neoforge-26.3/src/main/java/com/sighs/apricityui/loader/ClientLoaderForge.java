@@ -1,7 +1,6 @@
 package com.sighs.apricityui.loader;
 
 import com.sighs.apricityui.ApricityUI;
-import com.sighs.apricityui.dev.debug.ExternalDebugServer;
 import com.sighs.apricityui.model.ModelRenderService;
 import com.sighs.apricityui.parser.HTML;
 import net.minecraft.resources.Identifier;
@@ -14,6 +13,8 @@ import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+
+import static com.sighs.apricityui.spi.DeveloperTools.TOOLS;
 
 /**
  * NeoForge client-setup hook for {@link ClientLoader}.
@@ -51,7 +52,7 @@ public final class ClientLoaderForge {
         // 初始加载时不调用 ApricityJS.reload()，因为此时其他模组的客户端资源
         // （如模型层）可能尚未注册完毕，强制重载 KubeJS 客户端脚本会导致崩溃。
         event.enqueueWork(() -> {
-            ExternalDebugServer.startIfEnabled();
+            TOOLS.startDebugServer();
             ClientLoader.reloadResources();
         });
     }
